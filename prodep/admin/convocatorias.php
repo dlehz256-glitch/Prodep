@@ -256,6 +256,11 @@ function getEstatusClass($estatus_nombre) {
         default: return 'light';
     }
 }
+
+// Calcular fechas mínimas y máximas para los inputs (12 meses hacia atrás y 12 meses hacia adelante)
+$fecha_min_inicio = date('Y-m-d', strtotime('-12 months'));
+$fecha_max_inicio = date('Y-m-d', strtotime('+12 months'));
+$fecha_max_fin = date('Y-m-d', strtotime('+12 months'));
 ?>
 <!DOCTYPE html>
 <html lang="es" data-theme="light">
@@ -1438,12 +1443,16 @@ function getEstatusClass($estatus_nombre) {
                             <div class="form-group">
                                 <label><i class="fas fa-calendar-alt"></i> Fecha de Inicio *</label>
                                 <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio" 
-                                       value="<?= $convocatoria_editar ? $convocatoria_editar['fecha_inicio'] : date('Y-m-d') ?>" required>
+                                       value="<?= $convocatoria_editar ? $convocatoria_editar['fecha_inicio'] : date('Y-m-d') ?>" 
+                                       min="<?= $fecha_min_inicio ?>" max="<?= $fecha_max_inicio ?>" required>
+                                <span class="form-text" style="font-size: 0.65rem;">Rango permitido: 12 meses atrás hasta 12 meses adelante</span>
                             </div>
                             <div class="form-group">
                                 <label><i class="fas fa-calendar-check"></i> Fecha de Cierre *</label>
                                 <input type="date" class="form-control" id="fecha_fin" name="fecha_fin" 
-                                       value="<?= $convocatoria_editar ? $convocatoria_editar['fecha_fin'] : date('Y-m-d', strtotime('+30 days')) ?>" required>
+                                       value="<?= $convocatoria_editar ? $convocatoria_editar['fecha_fin'] : date('Y-m-d', strtotime('+30 days')) ?>" 
+                                       min="<?= $fecha_min_inicio ?>" max="<?= $fecha_max_fin ?>" required>
+                                <span class="form-text" style="font-size: 0.65rem;">Rango permitido: 12 meses atrás hasta 12 meses adelante</span>
                             </div>
                         </div>
                         
@@ -1536,6 +1545,7 @@ function getEstatusClass($estatus_nombre) {
                                 <li><i class="fas fa-lock"></i> Cambia a "Cerrada" cuando termine el plazo</li>
                                 <li><i class="fas fa-user-shield"></i> Solo el admin puede cambiar a "Cancelada"</li>
                                 <li><i class="fas fa-trash-alt"></i> Los tipos que estén en uso no se pueden eliminar</li>
+                                <li><i class="fas fa-calendar-week"></i> Las fechas permiten seleccionar desde hace 12 meses hasta 12 meses en el futuro</li>
                             </ul>
                         </div>
                     </div>
@@ -1952,15 +1962,17 @@ function getEstatusClass($estatus_nombre) {
         });
     }
 
-    // Validar fechas
+    // Validar fechas (sin restricción de min en fecha_inicio para permitir fechas pasadas)
     const fechaInicio = document.getElementById('fecha_inicio');
     const fechaFin    = document.getElementById('fecha_fin');
 
     if (fechaInicio && fechaFin) {
-        fechaInicio.min = new Date().toISOString().split('T')[0];
+        // No se establece min para permitir fechas anteriores
+        // Solo se valida que fecha_fin no sea menor que fecha_inicio
         fechaInicio.addEventListener('change', function () {
-            fechaFin.min = this.value;
-            if (fechaFin.value < this.value) fechaFin.value = this.value;
+            if (fechaFin.value < this.value) {
+                fechaFin.value = this.value;
+            }
         });
     }
 
